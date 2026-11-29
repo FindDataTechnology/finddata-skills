@@ -166,7 +166,7 @@ description: 柏讯产业链联动 · 环节受益分析。当用户说"这条�
 **路径一：映射名单**（主路径）
 从 `chain-mapping` 的代表标的里，取位于该环节、且置信度为 `分类体系支持` 的优先，其次取 `公开资料推断`（须标注"归属待核验"）。
 
-**路径二：通道 B 的 12 只 A 股 universe**（本角色实际可用面）
+**路径二：通道 B 的 A 股 universe**（本角色实际可用面；覆盖以实查为准，种子文件 `rotation-universe.txt`）
 `mcp__fd-daas-mcp__daas_list_source_tables` 列出全部日线表；本角色已播种的是这 12 只：
 
 ```
