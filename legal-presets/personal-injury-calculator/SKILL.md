@@ -8,7 +8,7 @@ description: 人身损害赔偿计算器（识律劳动法套件原子技能，�
   source_skill: labor-os / labor-arbitration（取材劳动争议套件定位与请求项骨架；人身损害赔偿算法不在源文）
   source_license: MIT
   adapted_by: 识律/谦面 adapt-legal-skills-to-facet-presets
-  data_binding: mcp__fd-legal-search-mcp__law_reference, mcp__fd-legal-search-mcp__law_semantic_search, mcp__fd-find-data-business-mcp__law_search, mcp__fd-find-data-business-mcp__law_read, mcp__fd-find-data-business-mcp__read, mcp__fd-find-data-business-mcp__read_range, mcp__fd-find-data-business-mcp__ai_search, mcp__fd-find-data-business-mcp__list_concepts
+  data_binding: mcp__fd-legal-search-mcp__law_reference, mcp__fd-legal-search-mcp__law_semantic_search, mcp__fd-find-data-business-mcp__law_search, mcp__fd-find-data-business-mcp__law_read, mcp__fd-find-data-business-mcp__read, mcp__fd-find-data-business-mcp__read_range, mcp__fd-find-data-business-mcp__ai_search, mcp__fd-find-data-business-mcp__list_concepts, mcp__fd-find-data-business-mcp__province_wage_read
   取材来源如实说明：源仓 labor-os / labor-arbitration 只提供劳动争议套件的流程骨架与请求项归类，**未含人身损害赔偿的算法**。
   本技能的赔偿项目与计算标准取自《中华人民共和国民法典》第一千一百七十九条及最高人民法院《关于审理人身损害赔偿案件适用法律若干问题的解释》所确立的通行算法
   （医疗费据实结算；误工费按误工时间 × 收入状况；护理费、交通费、住院伙食补助费、营养费按法定/当地口径；残疾赔偿金 = 受诉法院所在地上一年度城镇居民人均可支配收入 × 赔偿年限 × 伤残赔偿系数；死亡赔偿金 = 同上基数 × 赔偿年限；丧葬费 = 受诉法院所在地上一年度职工月平均工资 × 6 个月；被扶养人生活费按人均消费支出 × 年限 ÷ 扶养人数），项目与条号均不以本文件定稿，
@@ -102,13 +102,13 @@ description: 人身损害赔偿计算器（识律劳动法套件原子技能，�
 |---|---|---|---|
 | 残疾赔偿金 / 死亡赔偿金 | 城镇居民人均可支配收入 | 31 省，2017–2024 | ✅ `yearbook_read(indicator_id=39709)`（广东 2024 实测 61,628.61 元） |
 | 被扶养人生活费 | 城镇居民人均消费支出 | — | ⚠️ **未定档**：在册仅查到**农村**居民消费支出 `39712`（2024 海南 15,227.43 元），**口径不同不可顶替** → 按第 3 步中止该项 |
-| 丧葬费 / 误工费参照项 | 职工平均工资（省级，需 2020+） | — | ❌ **在册库无省级分年数据** → 按第 3 步中止（见下方缺口声明） |
+| 丧葬费 / 误工费参照项 | 职工平均工资（省级） | 31 省，2016–2024 | ✅ `province_wage_read(region=<省>, years=[<基准年>], caliber="urban_unit")`（或 `urban_on_post`）；2024 北京实测 224,608 元 |
 | 分段期间历史案件或另有主张时（须经第 1 步确认适用） | 农村居民人均可支配收入 | 31 省，2017–2024 | ✅ `yearbook_read(indicator_id=39711)`（广东 2024 实测 26,728.74 元） |
 
 > **取数通道（重要，与直觉相反）**：上表基数走 **`yearbook_read` 域工具**取数，**不走** `mcp__fd-find-data-business-mcp__read` / `read_range`。原因：federated read 的 `resolve_registry_entry` 只认 `verified AND (semantic_code|native_code)`，而 yearbook_catalog 53,925 条几乎全部 `verified=false`——走统一 `read` 取不到数，`yearbook_read` 实测可返回真值。**不要反过来用 `read` 试这些码**，那会误判成"无数据"。
 > 查码阶段仍可用 `mcp__fd-find-data-business-mcp__ai_search` / `list_concepts` 定位指标，但**读数必须走 `yearbook_read`**。
 
-> **省级职工平均工资缺口声明**：在册库**没有**省级分年（2020+）的城镇非私营单位在岗职工平均工资。唯一 verified 的 `city_read("v058")` 是**市级（296 城）且止于 2021**；省级替代 `48151` 只到 2018 且仅 13 个地区——均与「受诉法院所在地上一年度」的省级口径不对口。**不回填任何不对口的码**（拿市级 2021 数冒充省级上年度，会算出看似精确实则错误的金额）。此项保持中止，由律师按官方统计公报手工补基数。
+> **省级职工平均工资（2026-11-30 起可用）**：`province_wage_read` 读 canonical 的省级序列（31 省 2016–2024，口径 `urban_unit`/`urban_on_post`），缺失年份返回 `status=unavailable`。**注意**：本工具是**省级**口径，适用于人损的丧葬费/误工费参照；**不要**拿它顶替劳动三倍封顶的市级口径。
 
 **取数路径（按顺序，任一环节失败即进入第 3 步中止流程）**：
 
