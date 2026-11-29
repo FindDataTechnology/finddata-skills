@@ -17,8 +17,11 @@ import urllib.request
 import urllib.error
 
 GATEWAY = "https://mcp.finddatatech.cloud"
-GITEE_RAW = "https://gitee.com/FindDataTechnology/finddata-skills/raw/master"
-REPO_URL = "https://gitee.com/FindDataTechnology/finddata-skills"
+# The Gitee mirror of this repo was deleted; the skills live on GitHub. A gitee
+# raw URL here re-creates exactly the dead links that left 85 registered skills
+# pointing at a 404 (see openspec change registry-gitee-skill-resources).
+RAW_BASE = "https://raw.githubusercontent.com/FindDataTechnology/finddata-skills/main"
+REPO_URL = "https://github.com/FindDataTechnology/finddata-skills"
 TOKEN_PATH = os.path.expanduser("~/.config/finddata/gateway-token.json")
 
 # (category_dir, skill_name, tags, version)
@@ -42,6 +45,9 @@ SKILLS = [
     ("data-analysis", "exploratory-data-analysis", ["data-analysis", "eda", "finddata", "k-dense"], None),
     ("data-analysis", "statsmodels", ["data-analysis", "econometrics", "finddata", "k-dense"], None),
     ("data-analysis", "statistical-analysis", ["data-analysis", "statistics", "finddata", "k-dense"], None),
+    # 安装器技能：让客户在任意 AI harness 里说一句话就把谦面/永忆装上。
+    ("platform-ops", "facet-install-anywhere", ["install", "facet", "harness", "one-shot", "finddata"], None),
+    ("platform-ops", "yongyi-install-anywhere", ["install", "memory", "yongyi", "harness", "finddata"], None),
 ]
 
 
@@ -129,8 +135,8 @@ def main() -> int:
         payload = {
             "name": name,
             "description": desc,
-            "skill_md_url": f"{GITEE_RAW}/{category}/{name}/SKILL.md",
-            "repository_url": f"{REPO_URL}/tree/master/{category}/{name}",
+            "skill_md_url": f"{RAW_BASE}/{category}/{name}/SKILL.md",
+            "repository_url": f"{REPO_URL}/tree/main/{category}/{name}",
             "version": version or fmver,
             "license": "See ATTRIBUTION.md in the skill directory",
             "tags": tags,

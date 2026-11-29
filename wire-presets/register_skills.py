@@ -24,8 +24,8 @@ GATEWAY = "https://mcp.finddatatech.cloud"
 # （2026-10-12 实测：GitHub raw 本机 200、registry 注册报 "Invalid SKILL.md URL: "
 # 空串——即容器内抓取失败）；而网关已注册的 20 个技能全部是 Gitee raw URL，
 # 说明 Gitee 是 registry 侧验证可达的通道。Gitee raw 返回 302，registry 会跟随。
-RAW_BASE = "https://gitee.com/FindDataTechnology/finddata-skills/raw/master/wire-presets"
-REPO_URL = "https://gitee.com/FindDataTechnology/finddata-skills/tree/master/wire-presets"
+RAW_BASE = "https://raw.githubusercontent.com/FindDataTechnology/finddata-skills/main/wire-presets"
+REPO_URL = "https://github.com/FindDataTechnology/finddata-skills/tree/main/wire-presets"
 TOKEN_PATH = os.path.expanduser("~/.config/finddata/gateway-token.json")
 
 # 两层都要可见：wire-customers（柏讯客户层）+ analysts（壹座数据线层）。
