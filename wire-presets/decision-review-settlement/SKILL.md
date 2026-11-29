@@ -112,7 +112,7 @@ description: 柏讯到期结算复盘。当用户要求结算某条已落账的�
 
 ## §7 聚合视图的使用纪律（"哪个模式更准"）
 
-`mcp__fd-quant__summarize_pack_performance(as_of)` 只统计**已结算且结算日 ≤ `as_of`** 的记录，按 pack（可再按 `group_by_skill` / `group_by_holding`）给出 `samples` / `wins` / `mean_alpha` / `win_rate` / `mean_raw_return`。**三条纪律，缺一条结论就作废**：① **样本 < 10（默认门槛，可配）不下结论**——明确提示"样本不足，不足以比较模式优劣"，**不得**给出"A 模式优于 B 模式"的判断，三个样本选出来的"最佳模式"是噪声；② **口径不同的组不横比**——跨模式对比时**必须指出持有期与标的池差异**（用 `group_by_holding` 把 3/5/10 日并列看），并说明不同口径的 alpha 不可直接横比；③ **空组显示 0**——`samples=0` 的行（比值为 `null`）**必须照实呈现**，**不得省略**。**胜率口径**：`win_rate` = `alpha > 0` 的记录占比，**alpha 恰为 0 记负**、不算赢。视图是**统计呈现，不是推荐清单**。
+`mcp__fd-quant__summarize_pack_performance(as_of)` 只统计**已结算且结算日 ≤ `as_of`** 的记录，按 pack（可再按 `group_by_skill` / `group_by_holding`）给出 `samples` / `wins` / `mean_alpha` / `win_rate` / `mean_raw_return`。**三条纪律，缺一条结论就作废**：① **样本 < 10（默认门槛，可配）不下结论**——明确提示"样本不足，不足以比较模式优劣"，**不得**给出"A 模式优于 B 模式"的判断，三个样本选出来的"最佳模式"是噪声；② **口径不同的组不横比**——跨模式对比时**必须指出持有期与标的池差异**（用 `group_by_holding` 把 3/5/10 日并列看），并说明不同口径的 alpha 不可直接横比；③ **空组显示 0**——`samples=0` 的行（比值为 `null`）**必须照实呈现**，**不得省略**。**胜率口径（2026-11-30 变更）**：`win_rate`（= `hit_rate`）**不再是 alpha>0 的记录占比**，而是**方向命中率**——按 `verdict`（方向感知：`buy`→alpha>0、`sell`→alpha<0 为 `hit`）计，并按**独立注/论点去重**（同一 `thesis` 跨标的/跨日期算 1 注；无 thesis 退回按归一 symbol 去重），`hold`/无方向/`insufficient_data` 不计入；`alpha 恰为 0` 记 miss。结果另含 `independent_bets` / `independent_theses` / `symbols` / `window`——**报命中率必须同时给独立注数与独立论点数**，只给一个百分比视为不合规。视图是**统计呈现，不是推荐清单**。
 
 ---
 
