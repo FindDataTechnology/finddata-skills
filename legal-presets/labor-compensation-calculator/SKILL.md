@@ -8,7 +8,7 @@ description: 劳动补偿金与经济补偿金计算器（识律劳动法套件�
   source_skill: labor-os / labor-arbitration（取材流程与请求项骨架；计算算法本身不在源文）
   source_license: MIT
   adapted_by: 识律/谦面 adapt-legal-skills-to-facet-presets
-  data_binding: mcp__fd-legal-search-mcp__law_reference, mcp__fd-legal-search-mcp__law_semantic_search, mcp__fd-find-data-business-mcp__law_search, mcp__fd-find-data-business-mcp__law_read, mcp__fd-find-data-business-mcp__read, mcp__fd-find-data-business-mcp__read_range, mcp__fd-find-data-business-mcp__ai_search, mcp__fd-find-data-business-mcp__list_concepts
+  data_binding: mcp__fd-legal-search-mcp__law_reference, mcp__fd-legal-search-mcp__law_semantic_search, mcp__fd-find-data-business-mcp__law_search, mcp__fd-find-data-business-mcp__law_read, mcp__fd-find-data-business-mcp__read, mcp__fd-find-data-business-mcp__read_range, mcp__fd-find-data-business-mcp__ai_search, mcp__fd-find-data-business-mcp__list_concepts, mcp__fd-find-data-business-mcp__city_wage_read
   取材来源如实说明：源仓 labor-os / labor-arbitration 只提供劳动争议的流程骨架与请求项归类（点名做"N / 2N / 补偿"计算），**并未含补偿金的具体算法与封顶规则**。
   本技能的计算算法取自《中华人民共和国劳动合同法》第四十七条等现行法律的通行算法（经济补偿按工作年限每满一年支付一个月工资、六个月以上不满一年按一年计、不满六个月按半个月；月工资高于本地区上年度职工月平均工资三倍的按三倍数额支付且年限最高不超过十二年；违法解除按经济补偿标准的二倍支付）。
   数据获取与处理环节（法条锚定、统计基数取数）已全部替换为自有数据工具；
@@ -88,13 +88,16 @@ description: 劳动补偿金与经济补偿金计算器（识律劳动法套件�
 
 **需要取的基数**：本地区（设区的市/直辖市）**上年度职工月平均工资**——这是三倍封顶的判定与计算基数。
 
-> **⚠️ 三倍封顶基数：需要市级口径；非直辖市近两年仍缺 → 本项默认中止**
+> **三倍封顶基数：先查结构化年鉴库，查不到才中止**
 >
-> 2026-11-30 更新：canonical 已有**省级**序列（`province_wage_read`，31 省 2016–2024，口径 `urban_unit`/`urban_on_post`），但《劳动合同法》第 47 条要的是**设区的市级**人民政府公布的本地区上年度职工月平均工资，**省级不能顶替市级**。
-> - `city_read("v058")`（市级 296 城）止于 2021；
-> - NBS「主要城市年度数据」有市级在岗职工工资，但 2023–2024 仅北京/天津/上海/重庆有值，其余城市止于 2021/2022。
+> 读取工具：`mcp__fd-find-data-business-mcp__city_wage_read(province=<省>, year=<上年度>)`。
+> 它只服务「同一年每个市恰好一条数值」的干净指标，因此不会把多列/指数混进工资；返回 `results[{region,value,unit}]` 与 `indicator`。
 >
-> **处置：不回填任何不对口的码**——用省级或旧年市级数冒充「本市上年度」封顶基数，会算出看似精确定则错误的封顶线。此基数由律师按当地人社部门公布的官方口径手工填入，并标记「手工来源、需复核」。
+> - **有结果**：按用工所在地匹配 `region`（去空格、含「市」），输出「公式 + 基数 + 指标名 + 年份」；
+> - **返回 `no_clean_city_wage`**：如实中止该计算项，写明「结构化年鉴库暂无该省该年的市级干净口径」；
+> - **禁止**用省级 `province_wage_read`、旧年市级值或模型记忆顶替。
+>
+> 当前覆盖（2026-11-30 实查）：2024 河北/河南/四川；2023 四川。其余省份待年鉴 xlsx 解析批次入库。
 
 **取数路径（按顺序，任一环节失败即进入第 3 步中止流程）**：
 
