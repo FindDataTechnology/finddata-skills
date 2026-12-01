@@ -77,6 +77,8 @@ description: 个股投研的取数与口径纪律层。当用户要求为某家 
 
 **通道 Q 的定位（避免误用）**：`fd-quant` 是计算面不是数据面，它返回的每个数都是**你喂进去的序列的算术结果**，序列本身的出处必须另行标注。财务序列与价格序列都可以传给它，但**调用前先在输出里写清"喂进去的序列来自哪个通道的哪个工具、哪个期数"**，写不出来就不许调用。不得把通道 Q 当作价格来源。
 
+**本体图与关系出处（三底座之一）**：行业归属、实体关系、标准/体系引用这三类"关系型事实"，SHALL 经 `mcp__fd-find-data-business-mcp__graph_search` 或 `mcp__fd-open-data-mcp__list_relationships` / `get_entity` 在本体图上求边，并在输出里标注**本体来源（本体 id / 边类型 / 时效）**。求得到边 → 标"已证实（带本体 id 与时效）"；求不到边 → 标"未证实"并单列，**缺边不判为错误、不阻断报告交付**，也不得用公开资料推断冒充图证据。凡进入报告的行业归属与实体关系，必须与数值一样可回溯到来源工具。
+
 ---
 
 ## 阶段 2：工具接线表（不得凭印象写工具名）
@@ -93,9 +95,10 @@ description: 个股投研的取数与口径纪律层。当用户要求为某家 
 | 公告与报告清单 | A | `mcp__fd-cn-report__list_filings` / `mcp__fd-cn-report__get_filing` / `mcp__fd-cn-report__search_reports` / `mcp__fd-cn-report__list_report_types` / `mcp__fd-cn-report__get_special_report` |
 | 行业财务指标规则集 | A | `mcp__fd-cn-report__list_indicators` / `mcp__fd-cn-report__get_indicator` / `mcp__fd-cn-report__extract_indicators` / `mcp__fd-cn-report__extract_indicators_by_position` |
 | 公司财务面板（firm-year） | A | `mcp__fd-find-data-business-mcp__gta_search_variables` / `mcp__fd-find-data-business-mcp__gta_read` |
-| 年鉴 / 宏观 / 城市 / 部委口径（背景章） | A | `mcp__fd-find-data-business-mcp__yearbook_read` / `mcp__fd-find-data-business-mcp__wb_read` / `mcp__fd-find-data-business-mcp__city_read` / `mcp__fd-cn-report__get_nbs_stat` / `mcp__fd-cn-report__get_ministry_stat` |
+| 年鉴 / 宏观 / 城市 / 部委口径（背景章） | A | `mcp__fd-find-data-business-mcp__yearbook_read` / `mcp__fd-find-data-business-mcp__wb_read` / `mcp__fd-find-data-business-mcp__city_read` / `mcp__fd-cn-report__get_nbs_stat` / `mcp__fd-cn-report__get_ministry_stat`（年鉴系指标多为 `verified=false`，**必须走 `yearbook_read` 域工具，不得走 federated `read` 期望取到**） |
 | 监管口径（IPO / 并购 / 处罚） | A | `mcp__fd-cn-report__list_csrc_filings` / `mcp__fd-cn-report__get_csrc_ipo_review` / `mcp__fd-cn-report__get_csrc_merger_review` / `mcp__fd-cn-report__list_csrc_enforcement` |
 | 概念与实体语义检索 | A | `mcp__fd-open-data-mcp__semantic_search_unified` / `mcp__fd-find-data-business-mcp__ai_search` / `mcp__fd-open-data-mcp__list_concepts` |
+| 行业归属与实体关系（知验台本体图） | A | `mcp__fd-find-data-business-mcp__graph_search` / `mcp__fd-open-data-mcp__list_relationships` / `mcp__fd-open-data-mcp__get_entity` |
 | 覆盖度与最新期数自检 | A | `mcp__fd-find-data-business-mcp__registry_coverage` / `mcp__fd-open-data-mcp__data_stats` / `mcp__fd-open-data-mcp__coverage_report` |
 | 价格、股本与总市值 | **B** | `mcp__fd-daas-mcp__daas_list_indicators` / `mcp__fd-daas-mcp__daas_get_indicator` / `mcp__fd-daas-mcp__daas_run_indicator` |
 | 标的在本地库的条目定位 | **B** | `mcp__fd-daas-mcp__daas_search_entities` / `mcp__fd-daas-mcp__daas_get_entity` |
@@ -169,6 +172,8 @@ description: 个股投研的取数与口径纪律层。当用户要求为某家 
 **通道 B 降级（价格类字段）**：价格类工具不可用或返回空时，**相关字段一律留空**，并在依赖它们的章节（估值、敏感性、技术面）明示"价格通道未就绪，该章所需数据未取得"；**不得**用账面值（如每股净资产）、同业价格或记忆里的数字冒充价格类输入。不依赖价格的章节（财务分析、竞争格局、治理与股权、财务数据）**照常交付**。
 
 **通道 Q 降级**：计算面不可用时，派生比率与质量算子整段标"未完成（计算面不可用）"，**不得由模型自行计算顶替**；原始取数记录与口径表照常交付。
+
+**本体图 / 图检索降级**：`graph_search` 或本体图不可用时，行业归属与实体关系维度标"图证据缺失"，退化为分类体系 + 公开资料推断并**标低置信度**；**不得**以推断冒充图证据，相关关系一律标"未证实"。
 
 ---
 

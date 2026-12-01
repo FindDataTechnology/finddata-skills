@@ -104,6 +104,8 @@ description: 个股投研报告装配（本套件入口技能）。当用户要�
 
 ---
 
+**关系出处与 grounding 标注（只标注、不阻断）**：实体关系、行业归属、标准引用三类关系型断言，SHALL 经 `mcp__fd-open-data-mcp__list_relationships` / `mcp__fd-find-data-business-mcp__graph_search` 在本体图上求边，并在报告末尾附 **grounding 段**：已证实（带本体 id/边类型/时效）逐条列出，未证实单列并计数。缺边不判错、不阻断交付，也不得以推断冒充图证据。
+
 ## §4 六项叙述审计自检（交付前必跑，非阻断呈现）
 
 交付前逐项自检，发现的问题**以非阻断提示列出（问题 + 位置）**，**不得静默丢弃、不得自行"修好"数字**。审计的目的不是让报告好看，而是让读者知道哪里需要自己复核。
@@ -127,7 +129,7 @@ description: 个股投研报告装配（本套件入口技能）。当用户要�
 
 ## §5 装配流程（按序执行，不得跳步）
 
-① **通道前置检查**：先跑取数段（`equity-research-data`）——通道 A 覆盖度自检（`mcp__fd-open-data-mcp__data_stats`）、通道 B 可用性确认（`mcp__fd-daas-mcp__daas_list_indicators`），结果**写进报告正文**。② **建骨架**：先把 13 章标题按固定章序落好再逐章填内容——**先建骨架是防删章的唯一可靠办法**。③ **填 ①③⑤⑧⑪⑫ 章**（通道 A 为主）。④ **填 ④ 章**：由 `equity-research-peers` 交付同业池与可比性说明（差异必须标注，标注不出的剔除）。⑤ **填 ⑥⑦ 章**：由 `equity-research-modeling` 交付，数字全部来自 `mcp__fd-quant__*` 返回；计算面不可用时按 §2 降级。⑥ **填 ⑩ 章**：价格序列经通道 B 取得后喂给 `mcp__fd-quant__*` 技术指标算子；未取得时按 §2 降级。⑦ **填 ②⑨ 章**：由 `equity-research-thesis` 交付 `Rating` 实例与催化剂/风险清单（②章表述与契约逐字一致）。⑧ **跑六项审计**（§4）并写入报告末区块。⑨ **写 ⑬ 章免责 + 数据期数汇总行**（§3）。⑩ **入账**：`Rating` 实例经 `mcp__fd-quant__record_decision` 落账（`producer.pack` = `wire-equity-research`，`producer.skill` = `equity-research-thesis`）。
+① **先出研究计划**：取数前先产出一份研究计划（要回答的问题、需要的证据、将调用的工具链），按计划推进并可现场调整；计划不完整时先补计划，**不得直接编造结论**。② **通道前置检查**：先跑取数段（`equity-research-data`）——通道 A 覆盖度自检（`mcp__fd-open-data-mcp__data_stats`）、通道 B 可用性确认（`mcp__fd-daas-mcp__daas_list_indicators`），结果**写进报告正文**。③ **建骨架**：先把 13 章标题按固定章序落好再逐章填内容——**先建骨架是防删章的唯一可靠办法**。④ **填 ①③⑤⑧⑪⑫ 章**（通道 A 为主）。⑤ **填 ④ 章**：由 `equity-research-peers` 交付同业池与可比性说明（差异必须标注，标注不出的剔除）。⑥ **填 ⑥⑦ 章**：由 `equity-research-modeling` 交付，数字全部来自 `mcp__fd-quant__*` 返回；计算面不可用时按 §2 降级。⑦ **填 ⑩ 章**：价格序列经通道 B 取得后喂给 `mcp__fd-quant__*` 技术指标算子；未取得时按 §2 降级。⑧ **填 ②⑨ 章**：由 `equity-research-thesis` 交付 `Rating` 实例与催化剂/风险清单（②章表述与契约逐字一致）。⑨ **跑六项审计**（§4）并写入报告末区块。⑩ **写 ⑬ 章免责 + 数据期数汇总行**（§3）。⑪ **入账**：`Rating` 实例经 `mcp__fd-quant__record_decision` 落账（`producer.pack` = `wire-equity-research`，`producer.skill` = `equity-research-thesis`）。
 
 ---
 

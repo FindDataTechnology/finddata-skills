@@ -95,7 +95,7 @@ description: 柏讯产业链联动 · 链条映射。当用户要求"把这个�
 | 指标规则集的公司画像 | `company_profile.industry` 返回 `"unknown"` | 不能当行业归属使用 |
 | 公司面板变量 | `mcp__fd-find-data-business-mcp__gta_search_variables` 覆盖 1,468 个公司—年度变量 × 5,939 家 × 1990–2025；**是否含行业分类变量以本次检索返回为准** | 有则可用（第一档），无则不用 |
 | 公告与工商 | `mcp__fd-cn-report__list_filings`（公告标题、表单类型、发布日期、`pdf_url`）；`mcp__fd-find-data-business-mcp__ia35_company_search`（静态工商快照，含 `business_scope`、`former_names`、`batch_year`） | 只能支撑第二档推断 |
-| 实体图谱 | `mcp__fd-find-data-business-mcp__graph_search`（`neighbors` / `subgraph` 等）可给实体关系线索 | 边语义以返回字段为准；未标明分类关系的一律按推断处理 |
+| 实体图谱 | `mcp__fd-find-data-business-mcp__graph_search`（`neighbors` / `subgraph` 等）可给实体关系线索 | 边语义以返回字段为准；未标明分类关系的一律按推断处理；**graph_search 不可用时标「图证据缺失」，退化为第二档推断，不得以推断冒充图证据** |
 
 **必须在输出里写下的自检结论（固定句式）**：
 
