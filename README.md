@@ -51,10 +51,13 @@ FindData 精选 agent 技能库：经济、金融与通用数据分析。每个�
 | statsmodels | 计量经济学（OLS/GLM/ARIMA 推断） | k-dense-ai/scientific-agent-skills |
 | statistical-analysis | 统计检验选择与 APA 报告 | k-dense-ai/scientific-agent-skills |
 
-### platform-ops/ — 平台运营（1）
+### platform-ops/ — 平台运营（4）
 | 技能 | 说明 | 上游 |
 |---|---|---|
 | xingyan-publish | 发布文章/教程到寻数·星研（canonical 起草→脱敏机检→CMS 录入→官网构建链） | 自研 |
+| facet-pack-builder | 制作/发布谦面 pack（manifest 校验、套件编排、发布链路与四道闸） | 自研 |
+| facet-install-anywhere | 把一个谦面 pack 一键装进任意 AI harness，并处理各客户端坑位 | 自研 |
+| yongyi-install-anywhere | 把永忆长期记忆一键接进任意 AI harness | 自研 |
 
 
 ## 本地安装（ZCode / Claude Code 适配）
